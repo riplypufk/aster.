@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aster.</title>
+  <meta name="description" content="Информационный ресурс об астероидах и кометах: типы, строение, известные объекты и интерактивная модель орбит.">
+  <meta name="color-scheme" content="dark">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 Q33.5 30.5 60 32 Q33.5 33.5 32 60 Q30.5 33.5 4 32 Q30.5 30.5 32 4 Z' fill='%237db4ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="booting">
+
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot__inner">
+      <pre id="bootLog" class="boot__log"></pre>
+      <div class="boot__bar" aria-hidden="true"><span id="bootFill"></span></div>
+      <p class="boot__skip">нажмите любую клавишу, чтобы пропустить_</p>
+    </div>
+  </div>
+
+  <canvas id="starfield" class="starfield" aria-hidden="true"></canvas>
+  <div id="grain" class="grain" aria-hidden="true"></div>
+  <div class="crt" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#home">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__text">aster.<span class="brand__sub"> / ТЕРМИНАЛ</span></span>
+    </a>
+
+    <nav class="nav" aria-label="Разделы сайта">
+      <a href="#home"      data-key="1"><kbd>1</kbd>ГЛАВНАЯ</a>
+      <a href="#about"     data-key="2"><kbd>2</kbd>ОБЗОР</a>
+      <a href="#asteroids" data-key="3"><kbd>3</kbd>АСТЕРОИДЫ</a>
+      <a href="#comets"    data-key="4"><kbd>4</kbd>КОМЕТЫ</a>
+      <a href="#orbits"    data-key="5"><kbd>5</kbd>ОРБИТЫ</a>
+    </nav>
+
+    <div class="topbar__right">
+      <span class="online"><i aria-hidden="true"></i>ONLINE</span>
+      <time id="clock" class="clock" datetime="">--:--:--</time>
+    </div>
+  </header>
+
+  <main>
+
+    <section id="home" class="section hero" data-title="ГЛАВНАЯ">
+      <div class="container hero__grid">
+
+        <div class="hero__text">
+          <p class="tag">SYS://ASTER. &nbsp;v1.0 &nbsp;·&nbsp; СЕАНС ОТКРЫТ</p>
+          <h1 class="hero__title">
+            <span>АСТЕРОИДЫ</span>
+            <span class="hero__and">и</span>
+            <span>КОМЕТЫ</span>
+          </h1>
+          <p class="lead" data-type>
+            Малые тела Солнечной системы — каменные, металлические и ледяные остатки материала, из которого около 4,6 млрд лет назад собирались планеты.
+          </p>
+
+          <div class="hero__actions">
+            <a class="btn" href="#about">[ НАЧАТЬ ИЗУЧЕНИЕ ]</a>
+            <a class="btn btn--ghost" href="#orbits">[ МОДЕЛЬ ОРБИТ ]</a>
+          </div>
+        </div>
+
+        <div class="panel hero__view">
+          <div class="panel__bar"><span>VIEW: ASTEROID.MDL</span><span>LIVE</span></div>
+          <div class="panel__body panel__body--canvas">
+            <canvas id="heroCanvas" class="glow" role="img" aria-label="Вращающийся астероид, выполненный точечным растром"></canvas>
+            <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <dl class="readout" aria-hidden="true">
+              <div><dt>ТЕЛО</dt><dd>АСТЕРОИД (МОДЕЛЬ)</dd></div>
+              <div><dt>ВРАЩЕНИЕ</dt><dd id="heroAngle">000.0°</dd></div>
+              <div><dt>ТИП</dt><dd>S · СИЛИКАТНЫЙ</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <ul class="stats" aria-label="Ключевые цифры">
+          <li class="stat">
+            <span class="stat__num" data-count="1.3" data-decimals="1">1,3</span><span class="stat__unit">млн</span>
+            <span class="stat__label">известных астероидов</span>
+          </li>
+          <li class="stat">
+            <span class="stat__num" data-count="3800" data-prefix="&gt;">3 800</span>
+            <span class="stat__label">известных комет</span>
+          </li>
+          <li class="stat">
+            <span class="stat__num" data-count="39000" data-prefix="&gt;">39 000</span>
+            <span class="stat__label">околоземных астероидов</span>
+          </li>
+          <li class="stat">
+            <span class="stat__num" data-count="4.6" data-decimals="1">4,6</span><span class="stat__unit">млрд лет</span>
+            <span class="stat__label">возраст малых тел</span>
+          </li>
+        </ul>
+        <p class="note">Источник: NASA (Solar System Exploration; CNEOS), данные 2025 года.</p>
+      </div>
+    </section>
+
+    <section id="about" class="section" data-title="ОБЗОР">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-head__num">02</span>
+          <h2 class="sec-head__title">ОБЗОР</h2>
+          <span class="sec-head__rule" aria-hidden="true"></span>
+          <span class="sec-head__tag">SEC/01</span>
+        </div>
+
+        <div class="cols">
+          <div class="cols__main">
+            <p class="lead" data-type>Астероиды и кометы — «строительные леса», оставшиеся после формирования планет. Они почти не менялись миллиарды лет, поэтому хранят информацию о составе и условиях ранней Солнечной системы.</p>
+            <p>
+              Главное различие — в составе и поведении. Астероид — преимущественно твёрдое каменное или металлическое тело. Комета — «грязный снежок»: смесь льда, пыли и замёрзших газов. Вблизи Солнца лёд испаряется, и вокруг ядра появляются светящаяся оболочка и хвосты.
+            </p>
+            <p>
+              Расстояния в Солнечной системе принято измерять в астрономических единицах (а. е.). 1 а. е. — среднее расстояние от Земли до Солнца, около 149,6 млн км.
+            </p>
+          </div>
+
+          <aside class="panel cols__side">
+            <div class="panel__bar"><span>FILE: GLOSSARY.TXT</span><span>03</span></div>
+            <div class="panel__body">
+              <dl class="glossary">
+                <dt>МЕТЕОРОИД</dt>
+                <dd>Небольшое тело (от пылинки до примерно метра), движущееся в космосе.</dd>
+                <dt>МЕТЕОР</dt>
+                <dd>Яркая вспышка — «падающая звезда», когда метеороид сгорает в атмосфере.</dd>
+                <dt>МЕТЕОРИТ</dt>
+                <dd>Остаток, долетевший до поверхности Земли.</dd>
+              </dl>
+            </div>
+          </aside>
+        </div>
+
+        <div class="panel">
+          <div class="panel__bar"><span>FILE: COMPARE.TBL</span><span>АСТЕРОИД ◇ КОМЕТА</span></div>
+          <div class="panel__body panel__body--flush">
+            <div class="table-wrap">
+              <table class="table">
+                <caption class="sr-only">Сравнение астероидов и комет</caption>
+                <thead>
+                  <tr><th scope="col">ПАРАМЕТР</th><th scope="col">АСТЕРОИД</th><th scope="col">КОМЕТА</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Состав</th><td>камень, силикаты, металлы</td><td>водяной лёд, пыль, замёрзшие газы</td></tr>
+                  <tr><th scope="row">Где обитает</th><td>главным образом между Марсом и Юпитером</td><td>пояс Койпера и облако Оорта</td></tr>
+                  <tr><th scope="row">Орбита</th><td>близкая к круговой</td><td>сильно вытянутый эллипс</td></tr>
+                  <tr><th scope="row">Хвост</th><td>нет</td><td>возникает вблизи Солнца</td></tr>
+                  <tr><th scope="row">Размер</th><td>от метров до ≈ 940 км (Церера)</td><td>ядро — от сотен метров до десятков км</td></tr>
+                  <tr><th scope="row">Примеры</th><td>Церера, Веста, Эрос, Бенну</td><td>Галлея, Чурюмова — Герасименко</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="asteroids" class="section" data-title="АСТЕРОИДЫ">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-head__num">03</span>
+          <h2 class="sec-head__title">АСТЕРОИДЫ</h2>
+          <span class="sec-head__rule" aria-hidden="true"></span>
+          <span class="sec-head__tag">SEC/02</span>
+        </div>
+
+        <p class="lead" data-type>Каменные и металлические тела без атмосферы — от нескольких метров до сотен километров в поперечнике.</p>
+
+        <div class="grid-3">
+          <article class="panel">
+            <div class="panel__bar"><span>ZONE/A</span><span>ГЛАВНЫЙ ПОЯС</span></div>
+            <div class="panel__body">
+              <h3>Главный пояс</h3>
+              <p>Область между орбитами Марса и Юпитера, примерно 2,2–3,2 а. е. от Солнца. Здесь находится подавляющее большинство известных астероидов, а суммарная масса пояса — лишь около 3 % массы Луны.</p>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel__bar"><span>ZONE/B</span><span>ТРОЯНЦЫ</span></div>
+            <div class="panel__body">
+              <h3>Троянцы Юпитера</h3>
+              <p>Астероиды, которые движутся по орбите планеты-гиганта в двух «устойчивых» точках — впереди и позади Юпитера (точки Лагранжа L4 и L5).</p>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel__bar"><span>ZONE/C</span><span>ОКОЛОЗЕМНЫЕ</span></div>
+            <div class="panel__body">
+              <h3>Околоземные</h3>
+              <p>Орбиты этих астероидов сближаются с орбитой Земли. Их называют NEA (Near-Earth Asteroids); именно за ними внимательно следят астрономы.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel__bar"><span>FILE: TYPES.DAT</span><span>СПЕКТРАЛЬНЫЕ КЛАССЫ</span></div>
+          <div class="panel__body">
+            <ul class="types">
+              <li>
+                <span class="types__code">C</span>
+                <span class="types__name">Углеродные</span>
+                <span class="types__bar" role="img" aria-label="около 75 процентов"><i style="--w:75%"></i></span>
+                <span class="types__val">≈ 75 %</span>
+                <span class="types__desc">Тёмные, богаты углеродом и водой в составе минералов.</span>
+              </li>
+              <li>
+                <span class="types__code">S</span>
+                <span class="types__name">Силикатные</span>
+                <span class="types__bar" role="img" aria-label="около 17 процентов"><i style="--w:17%"></i></span>
+                <span class="types__val">≈ 17 %</span>
+                <span class="types__desc">Светлее, состоят из силикатов и железа с никелем.</span>
+              </li>
+              <li>
+                <span class="types__code">M</span>
+                <span class="types__name">Металлические</span>
+                <span class="types__bar" role="img" aria-label="менее 8 процентов"><i style="--w:8%"></i></span>
+                <span class="types__val">&lt; 8 %</span>
+                <span class="types__desc">Редкие, в основном железо и никель — возможные обломки ядер разрушенных тел.</span>
+              </li>
+            </ul>
+            <p class="note">Доли указаны приблизительно и зависят от способа подсчёта.</p>
+          </div>
+        </div>
+
+        <!-- Досье на известные астероиды -->
+        <div class="panel dossier" id="dossier">
+          <div class="panel__bar"><span>FILE: DOSSIER.DB</span><span id="dossierIdx">01/05</span></div>
+          <div class="panel__body">
+            <div class="tabs" role="tablist" aria-label="Известные астероиды" id="dossierTabs"></div>
+            <div class="dossier__grid" id="dossierPanel" role="tabpanel" aria-live="polite">
+              <div class="dossier__view">
+                <canvas id="dossierCanvas" class="glow" role="img" aria-label="Модель астероида точечным растром"></canvas>
+                <span class="dossier__hint">МОДЕЛЬ ФОРМЫ ДЛЯ НАГЛЯДНОСТИ</span>
+              </div>
+              <div class="dossier__info">
+                <h3 id="dName" class="dossier__name">—</h3>
+                <dl class="spec" id="dSpec"></dl>
+                <p id="dText" class="dossier__text"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comets" class="section" data-title="КОМЕТЫ">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-head__num">04</span>
+          <h2 class="sec-head__title">КОМЕТЫ</h2>
+          <span class="sec-head__rule" aria-hidden="true"></span>
+          <span class="sec-head__tag">SEC/03</span>
+        </div>
+
+        <p class="lead" data-type>Ледяные тела, которые вблизи Солнца «оживают»: лёд превращается в газ и выносит наружу пыль.</p>
+
+        <div class="panel">
+          <div class="panel__bar"><span>VIEW: ANATOMY.SCH</span><span>НАВЕДИТЕ КУРСОР НА ЧАСТЬ КОМЕТЫ</span></div>
+          <div class="panel__body panel__body--flush">
+            <div class="anatomy">
+              <div class="anatomy__view">
+                <canvas id="cometCanvas" role="img" aria-label="Схема кометы: ядро, кома, пылевой и ионный хвосты"></canvas>
+              </div>
+              <div class="anatomy__side">
+                <div class="parts" id="cometParts" role="tablist" aria-label="Части кометы"></div>
+                <h3 id="cpName" class="anatomy__name">—</h3>
+                <p id="cpText" class="anatomy__text"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="callout">Хвост кометы всегда направлен <b>от Солнца</b> — его создают солнечный ветер и давление света, а не движение самой кометы.</p>
+
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel__bar"><span>SOURCE/01</span><span>ПОЯС КОЙПЕРА</span></div>
+            <div class="panel__body">
+              <h3>Короткопериодические</h3>
+              <p>Приходят из пояса Койпера — области за орбитой Нептуна, примерно 30–50 а. е. от Солнца. Обращаются менее чем за 200 лет, поэтому возвращаются предсказуемо.</p>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel__bar"><span>SOURCE/02</span><span>ОБЛАКО ООРТА</span></div>
+            <div class="panel__body">
+              <h3>Долгопериодические</h3>
+              <p>Происходят из гипотетического облака Оорта, которое может простираться на десятки тысяч а. е. Их периоды — сотни и тысячи лет, а траектории могут быть наклонены под любым углом.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="comet-files">
+          <div class="panel photo">
+            <div class="panel__bar"><span>IMG: 67P/C-G</span>
+              <button class="mini" id="photoToggle" type="button" aria-pressed="false">РЕЖИМ: DITHER</button>
+            </div>
+            <div class="panel__body panel__body--flush">
+              <canvas id="photoCanvas" role="img" aria-label="Фотография ядра кометы Чурюмова — Герасименко, обработанная в пиксельный растр"></canvas>
+            </div>
+            <p class="photo__cap" id="photoCap">Ядро кометы 67P/Чурюмова — Герасименко, снимок космического аппарата Rosetta (2014). Фото: ESA/Rosetta/NAVCAM, CC BY-SA IGO 3.0; обработка — пиксельный растр.</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel__bar"><span>FILE: FAMOUS.LST</span><span>ИЗВЕСТНЫЕ КОМЕТЫ</span></div>
+            <div class="panel__body panel__body--flush">
+              <ul class="list">
+                <li>
+                  <h4>1P/Галлея</h4>
+                  <p>Период ≈ 76 лет. Последний раз проходила перигелий в 1986 году, следующий — в 2061-м.</p>
+                </li>
+                <li>
+                  <h4>67P/Чурюмова — Герасименко</h4>
+                  <p>Период ≈ 6,4 года. К ней летел зонд Rosetta, а 12 ноября 2014 года на ядро села посадочный модуль Philae.</p>
+                </li>
+                <li>
+                  <h4>C/1995 O1 Хейла — Боппа</h4>
+                  <p>«Великая комета» 1997 года, была видна невооружённым глазом около полутора лет. Вернётся примерно через 2500 лет.</p>
+                </li>
+                <li>
+                  <h4>D/1993 F2 Шумейкеров — Леви 9</h4>
+                  <p>Разорвана притяжением Юпитера; в июле 1994 года её обломки упали на планету — первое наблюдавшееся столкновение двух тел Солнечной системы.</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="orbits" class="section" data-title="ОРБИТЫ">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-head__num">05</span>
+          <h2 class="sec-head__title">ОРБИТЫ</h2>
+          <span class="sec-head__rule" aria-hidden="true"></span>
+          <span class="sec-head__tag">SEC/04</span>
+        </div>
+
+        <p class="lead" data-type>Интерактивная модель: планеты, главный пояс астероидов и две кометы. Нажмите на объект, чтобы увидеть его параметры.</p>
+
+        <div class="orbit">
+          <div class="panel orbit__view">
+            <div class="panel__bar"><span>VIEW: ORBITS.SIM</span><span id="simDate">ГОД 2026.9</span></div>
+            <div class="panel__body panel__body--flush">
+              <canvas id="orbitCanvas" role="img" aria-label="Схема орбит в Солнечной системе"></canvas>
+            </div>
+            <div class="orbit__controls">
+              <button class="mini" id="simPlay" type="button">|| ПАУЗА</button>
+              <span class="orbit__label">СКОРОСТЬ, ЛЕТ/С:</span>
+              <div class="speed" id="simSpeed" role="group" aria-label="Скорость моделирования"></div>
+            </div>
+          </div>
+
+          <aside class="panel orbit__side">
+            <div class="panel__bar"><span>SELECT: OBJECT</span><span>&nbsp;</span></div>
+            <div class="panel__body">
+              <div class="objlist" id="objList" role="listbox" aria-label="Объекты"></div>
+              <h3 id="oName" class="orbit__name">—</h3>
+              <dl class="spec" id="oSpec"></dl>
+            </div>
+          </aside>
+        </div>
+
+        <p class="note">Радиальный масштаб сжат (по корню из расстояния), чтобы на одном экране поместились и Меркурий, и афелий кометы Галлея. Для комет Галлея и 67P положения соответствуют реальным датам перигелия; фазы планет, Цереры и Эроса, а также ориентация орбит условные.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <p class="tag">КОНЕЦ ФАЙЛА</p>
+        <p class="footer__title">АСТЕРОИДЫ И КОМЕТЫ</p>
+        <p class="footer__small">Учебный проект. Клиентская часть информационного ресурса (HTML · CSS · JavaScript).</p>
+      </div>
+      <div>
+        <p class="tag">ИСТОЧНИКИ</p>
+        <ul class="footer__src">
+          <li><a href="https://ssd.jpl.nasa.gov/sb/" target="_blank" rel="noopener">NASA JPL — Small Bodies</a></li>
+          <li><a href="https://cneos.jpl.nasa.gov/" target="_blank" rel="noopener">NASA/JPL CNEOS — Center for NEO Studies</a></li>
+          <li><a href="https://www.esa.int/missions/about-us/directorates/science/rosetta/rosetta" target="_blank" rel="noopener">ESA — Rosetta</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Comet_67P_on_19_September_2014_NavCam_mosaic_(cropped).jpg" target="_blank" rel="noopener">Wikimedia Commons — фото ядра кометы 67P</a></li>
+        </ul>
+      </div>
+      <div class="footer__end">
+        <a class="btn btn--ghost" href="#home">[ ^ НАВЕРХ ]</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="statusbar" aria-hidden="true">
+    <span>РАЗДЕЛ <b id="sbSec">1/5</b> · <b id="sbName">ГЛАВНАЯ</b></span>
+    <span class="statusbar__prog" id="sbProg">[....................] 0%</span>
+    <span class="statusbar__keys">КЛАВИШИ: 1–5 · ПРОБЕЛ — пауза модели</span>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
